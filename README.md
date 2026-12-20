@@ -1,7 +1,5 @@
 # 华为配置加解密 · 离线网页版
 
-在仓库 Settings → Pages 中选择 GitHub Actions 作为发布源并完成首次发布后，也可通过 [GitHub Pages 在线使用](https://seiry.github.io/huawei-config-web/)；之后每次推送到 `main` 都会自动构建并发布。
-
 双击 `huawei-config-web.html`，在 Windows 或 macOS 的现代浏览器中打开。单文件包含所需算法和依赖；不需要安装 Node.js 或 pnpm、打开终端或联网。选择本地文件后可解密/加密华为 XML、CFG 容器，粘贴 `$1`/`$2` 字段可解密明文，也能根据 8 字符挑战串生成 SU 口令。界面使用 [Liquid Glass UI](https://liquidglass.onemorethink.dev/docs) 官方组件；WebGL2 不可用时会保留普通 CSS 外观，不影响加解密。
 
 - 点击“选择文件”或将单个文件拖入虚线框，再按“开始处理”。全程只在浏览器本机计算，不向服务器上传文件或口令，也不会改写选择的原文件。按“保存结果”下载一个新文件。
