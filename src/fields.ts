@@ -18,7 +18,7 @@ const UTF8 = new TextDecoder('utf-8', { fatal: true });
 
 // XML attribute escapes (including numerical HTML character references).
 // Decode once: a literal &amp;quot; represents the ciphertext "&quot;", not a quote.
-function unescapeAttribute(text) {
+function unescapeAttribute(text: string): string {
   return text.replace(/&(?:amp|apos|quot|lt|gt|#(?:[0-9]+|[xX][0-9a-fA-F]+));/g, (entity) => {
     switch (entity) {
       case '&amp;': return '&';
@@ -39,7 +39,7 @@ function unescapeAttribute(text) {
   });
 }
 
-function base93Value(char) {
+function base93Value(char: string): number {
   const code = char.charCodeAt(0);
   // Huawei maps '~' to the same digit as '?' (30), not the next ASCII digit.
   if (code === 126) return 30;
@@ -47,7 +47,7 @@ function base93Value(char) {
   throw new Error('Invalid base93 character in encrypted field');
 }
 
-function decodeBlock(text, start, output, outputStart = 0) {
+function decodeBlock(text: string, start: number, output: Uint8Array, outputStart = 0): void {
   for (let word = 0; word < 4; word++) {
     let value = 0;
     for (let digit = 4; digit >= 0; digit--) {
@@ -58,7 +58,7 @@ function decodeBlock(text, start, output, outputStart = 0) {
   }
 }
 
-function decodePlaintext(bytes) {
+function decodePlaintext(bytes: Uint8Array): string {
   const end = bytes.indexOf(0);
   try {
     return UTF8.decode(end === -1 ? bytes : bytes.subarray(0, end));
@@ -68,7 +68,7 @@ function decodePlaintext(bytes) {
 }
 
 /** Decrypt a Huawei $1 (per-block ECB key) or $2 (CBC with trailing IV) XML attribute. */
-export function decryptField(input) {
+export function decryptField(input: string): string {
   if (typeof input !== 'string') throw new TypeError('Encrypted field must be a string');
   const text = input.trim();
   if (!/^\$[12]/.test(text) || !text.endsWith('$')) {
@@ -103,7 +103,7 @@ export function decryptField(input) {
 }
 
 /** Derive the 8-character superuser response from exactly eight ASCII challenge bytes. */
-export function generateSu(input) {
+export function generateSu(input: string): string {
   if (typeof input !== 'string' || input.length !== 8 || /[^\x00-\x7f]/.test(input)) {
     throw new Error('SU challenge must contain exactly 8 ASCII bytes (UTF-8 non-ASCII is not supported)');
   }

@@ -13,6 +13,7 @@ jobs:
           node-version: 24
       - uses: pnpm/action-setup@v5
       - run: pnpm install --frozen-lockfile
+      - run: pnpm typecheck
       - run: pnpm test
       - run: pnpm build
       - name: Check committed standalone HTML

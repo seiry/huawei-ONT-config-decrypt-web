@@ -1,17 +1,17 @@
 import { describe, expect, test } from 'vitest';
 import { createCipheriv, createDecipheriv, createHash, createHmac, randomBytes } from 'node:crypto';
 import { gzipSync, gunzipSync } from 'node:zlib';
-import { customCrc, encryptXml, decryptXml, encryptCfg, decryptConfig } from '../src/container.js';
+import { customCrc, encryptXml, decryptXml, encryptCfg, decryptConfig } from '../src/container.ts';
 
 const source = Buffer.from('<?xml version="1.0" encoding="UTF-8"?><config><name>跨平台配置测试</name><vlan>41</vlan></config>');
 const passphrase = Buffer.from('hex:13395537D2730554A176799F6D56A239');
-const read32 = (b, at) => Buffer.from(b).readUInt32LE(at);
-function referenceKey(iv) {
-  let key = Buffer.concat([iv, Buffer.alloc(16)]);
+const read32 = (b: Uint8Array, at: number): number => Buffer.from(b).readUInt32LE(at);
+function referenceKey(iv: Uint8Array): Buffer {
+  let key: Buffer = Buffer.concat([iv, Buffer.alloc(16)]);
   for (let n = 0; n < 8192; n++) key = createHash('sha256').update(key).update(passphrase).digest();
   return key;
 }
-function referenceCrc(bytes) {
+function referenceCrc(bytes: Uint8Array): number {
   let crc = 0;
   for (let start = 0; start < bytes.length; start += 1024) {
     for (const byte of bytes.subarray(start, start + 1024)) {
@@ -29,7 +29,7 @@ function referenceCrc(bytes) {
   }
   return crc;
 }
-function referenceFixture(bytes, filler = 0) {
+function referenceFixture(bytes: Uint8Array, filler = 0): Buffer {
   const packed = gzipSync(bytes);
   const iv = randomBytes(16);
   iv[15] = (iv[15] & 0xf0) | (packed.length & 15);
@@ -46,7 +46,7 @@ function referenceFixture(bytes, filler = 0) {
   payload.copy(wrapper, 8);
   return wrapper;
 }
-function standardCrc(bytes) {
+function standardCrc(bytes: Uint8Array): number {
   let crc = 0xffffffff;
   for (const byte of bytes) {
     crc ^= byte;
@@ -54,7 +54,7 @@ function standardCrc(bytes) {
   }
   return (~crc) >>> 0;
 }
-function readWithNode(encrypted) {
+function readWithNode(encrypted: Uint8Array): Buffer {
   const iv = Buffer.from(encrypted.subarray(8, 24));
   const ciphertext = Buffer.from(encrypted.subarray(24, -32));
   const key = referenceKey(iv);

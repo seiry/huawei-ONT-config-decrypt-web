@@ -16,17 +16,19 @@ for (let i = 0; i < 256; i++) {
   crcTable[i] = value;
 }
 
-const u32 = (bytes, offset) => new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength).getUint32(offset, true);
-const setU32 = (bytes, offset, value) => new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength).setUint32(offset, value, true);
+const u32 = (bytes: Uint8Array, offset: number): number =>
+  new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength).getUint32(offset, true);
+const setU32 = (bytes: Uint8Array, offset: number, value: number): void =>
+  new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength).setUint32(offset, value, true);
 
-function equalConstantTime(a, b) {
+function equalConstantTime(a: Uint8Array, b: Uint8Array): boolean {
   if (a.length !== b.length) return false;
   let diff = 0;
   for (let i = 0; i < a.length; i++) diff |= a[i] ^ b[i];
   return diff === 0;
 }
 
-export function customCrc(bytes) {
+export function customCrc(bytes: Uint8Array): number {
   let crc = 0;
   for (let offset = 0; offset < bytes.length; offset += 1024) {
     const end = Math.min(offset + 1024, bytes.length);
@@ -36,14 +38,14 @@ export function customCrc(bytes) {
   return crc;
 }
 
-function deriveKey(iv) {
+function deriveKey(iv: Uint8Array): Uint8Array<ArrayBuffer> {
   let key = new Uint8Array(32);
   key.set(iv);
   for (let i = 0; i < 8192; i++) key = sha256.create().update(key).update(passphrase).digest();
   return key;
 }
 
-export function decryptXml(input) {
+export function decryptXml(input: Uint8Array): Uint8Array<ArrayBuffer> {
   if (!(input instanceof Uint8Array) || input.length < headerSize + 2 * block + macSize || input.length > maxInput) {
     throw new Error('文件大小无效或超过 64 MiB');
   }
@@ -71,7 +73,7 @@ export function decryptXml(input) {
   }
 }
 
-export function encryptXml(input) {
+export function encryptXml(input: Uint8Array): Uint8Array<ArrayBuffer> {
   if (!(input instanceof Uint8Array) || input.length > maxInput) throw new Error('输入必须是小于 64 MiB 的文件');
   const compressed = gzipSync(input, { level: 6, mtime: 0 });
   const iv = crypto.getRandomValues(new Uint8Array(block));
@@ -97,13 +99,13 @@ for (let i = 0; i < 256; i++) {
   reflectedCrcTable[i] = value;
 }
 
-function cfgCrc(bytes) {
+function cfgCrc(bytes: Uint8Array): number {
   let crc = 0xffffffff;
   for (const byte of bytes) crc = (crc >>> 8) ^ reflectedCrcTable[(crc ^ byte) & 255];
   return (~crc) >>> 0;
 }
 
-export function encryptCfg(input) {
+export function encryptCfg(input: Uint8Array): Uint8Array<ArrayBuffer> {
   const inner = encryptXml(input);
   const result = new Uint8Array(32 + inner.length);
   result.set(cfgMagic);
@@ -115,7 +117,7 @@ export function encryptCfg(input) {
   return result;
 }
 
-export function decryptConfig(input) {
+export function decryptConfig(input: Uint8Array): Uint8Array<ArrayBuffer> {
   if (!(input instanceof Uint8Array) || input.length > maxInput) throw new Error('文件大小无效或超过 64 MiB');
   if (input.length >= 4 && u32(input, 0) === 1) return decryptXml(input);
   if (input.length < 32 + headerSize + 2 * block + macSize || !cfgMagic.every((v, i) => input[i] === v)) {

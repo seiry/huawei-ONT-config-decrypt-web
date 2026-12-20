@@ -1,12 +1,12 @@
 import { describe, expect, test } from 'vitest';
 import { createCipheriv } from 'node:crypto';
-import { decryptField, generateSu } from '../src/fields.js';
+import { decryptField, generateSu } from '../src/fields.ts';
 
 // Construct test vectors from AES and uint32 arithmetic, without calling production decoding.
 const KEY1 = Buffer.from('b8363c9b77daed4b9abb9f2f6df5f1d5cb64975d5d3bcee8827f2f42235f9229', 'hex');
 const KEY2 = Buffer.from('6fc6e3436a53b6310dc09a475494ac774e7afb21b9e58fc8e58b5660e48e2498', 'hex');
 
-function encodeBlock(bytes) {
+function encodeBlock(bytes: Buffer): string {
   let result = '';
   for (let offset = 0; offset < 16; offset += 4) {
     let number = bytes.readUInt32LE(offset);
@@ -19,7 +19,7 @@ function encodeBlock(bytes) {
   return result;
 }
 
-function encryptBlock(algorithm, key, plaintext, iv = null) {
+function encryptBlock(algorithm: string, key: Buffer, plaintext: Buffer, iv: Buffer | null = null): Buffer {
   const cipher = createCipheriv(algorithm, key, iv);
   cipher.setAutoPadding(false);
   return Buffer.concat([cipher.update(plaintext), cipher.final()]);
@@ -46,7 +46,7 @@ const mode2Ciphertext = encryptBlock('aes-256-cbc', KEY2, mode2Bytes, iv);
 const encoded2 = Array.from({ length: mode2Ciphertext.length / 16 }, (_, index) =>
   encodeBlock(mode2Ciphertext.subarray(index * 16, index * 16 + 16))).join('') + encodeBlock(iv);
 
-function escapeXml(value) {
+function escapeXml(value: string): string {
   return value.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;')
     .replace(/>/g, '&gt;').replace(/'/g, '&apos;');
 }

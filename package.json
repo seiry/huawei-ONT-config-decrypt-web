@@ -5,8 +5,9 @@
   "type": "module",
   "packageManager": "pnpm@11.0.9",
   "scripts": {
-    "dev": "node scripts/dev.mjs",
-    "build": "node scripts/build.mjs",
+    "dev": "node scripts/dev.ts",
+    "build": "node scripts/build.ts",
+    "typecheck": "tsc --noEmit",
     "test": "vitest run tests"
   },
   "dependencies": {
@@ -20,8 +21,12 @@
   },
   "devDependencies": {
     "@tailwindcss/cli": "^4.3.3",
+    "@types/node": "^24.19.5",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
     "esbuild": "0.28.2",
     "tailwindcss": "^4.3.3",
+    "typescript": "^5.9.3",
     "vitest": "5.1.2"
   }
 }

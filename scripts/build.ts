@@ -5,7 +5,7 @@ import { dirname, join, resolve } from 'node:path';
 import { build } from 'esbuild';
 
 const root = dirname(import.meta.dirname);
-const escapeHtml = text => text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
+const escapeHtml = (text: string) => text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
 const css = execFileSync(process.execPath, [
   join(root, 'node_modules/@tailwindcss/cli/dist/index.mjs'), '--input', '-', '--minify',
 ], {
@@ -17,7 +17,7 @@ const css = execFileSync(process.execPath, [
 });
 const { outputFiles } = await build({
   absWorkingDir: root,
-  entryPoints: ['src/app.js'],
+  entryPoints: ['src/app.tsx'],
   bundle: true,
   write: false,
   platform: 'browser',
