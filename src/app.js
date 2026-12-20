@@ -3,13 +3,15 @@ import { createRoot } from 'react-dom/client';
 import { flushSync } from 'react-dom';
 import { GlassButton } from './components/liquid-glass/glass-button.tsx';
 import { GlassTabs } from './components/liquid-glass/glass-tabs.tsx';
+import { GlassSelect } from './components/liquid-glass/glass-select.tsx';
 import { GlassCard } from './components/liquid-glass/glass-card.tsx';
+import { CodePreview, Compatibility, preview } from './preview.jsx';
 import { decryptConfig, encryptXml, encryptCfg } from './container.js';
 import { decryptField, generateSu } from './fields.js';
 
 const $ = (id) => document.getElementById(id);
 const glassButton = (root, id, label) => createRoot($(root)).render(
-  createElement(GlassButton, { id, size: 'lg', material: 'tinted', className: 'bg-blue-600 text-white dark:bg-blue-500', pull: false }, label)
+  createElement(GlassButton, { id, size: 'lg', material: 'clear', tint: 0.16, pull: false }, label)
 );
 const tools = [
   { value: 'file', label: '文件处理' },
@@ -33,26 +35,22 @@ function ToolTabs() {
 }
 flushSync(() => {
   createRoot($('tool-tabs')).render(createElement(ToolTabs));
-  createRoot($('hero-card-root')).render(createElement(GlassCard, { className: 'hero-card' },
-    createElement('span', { className: 'glyph', 'aria-hidden': 'true' }, '✳'),
-    createElement('div', null,
-      createElement('strong', null, '只在浏览器中处理'),
-      createElement('div', { className: 'hero-card-bottom' },
-        createElement('small', null, '你的配置，始终由你掌控。'),
-        createElement('span', { className: 'hero-card-tag' }, 'LOCAL ONLY')
-      )
-    )
-  ));
   glassButton('file-run-root', 'file-run', '开始处理');
+  createRoot($('file-pick-root')).render(createElement(GlassButton, {
+    size: 'md', onClick: () => $('source-file').click(),
+  }, '选择文件'));
+  const notice = $('file-notice');
+  createRoot(notice).render(createElement(GlassCard, { className: 'notice', tint: 0.45 }, notice.textContent));
+  createRoot($('compatibility')).render(createElement(Compatibility));
   glassButton('field-run-root', 'field-run', '解密字段');
   glassButton('su-run-root', 'su-run', '生成口令');
 });
 $('field-panel').hidden = true;
 $('su-panel').hidden = true;
 const fileInput = $('source-file');
-const operation = $('file-operation');
-const formatLabel = $('format-label');
-const format = $('file-format');
+const previewRoot = createRoot($('file-preview'));
+let revision = 0;
+const choices = { operation: 'decrypt', format: 'xml' };
 const save = $('file-save');
 let resultUrl;
 
@@ -63,6 +61,10 @@ function status(id, message, state = '') {
 }
 
 function resetFile() {
+  revision++;
+  previewRoot.render(null);
+  $('file-name').textContent = fileInput.files[0]?.name ?? '尚未选择文件';
+  save.hidden = choices.operation === 'preview';
   if (resultUrl) URL.revokeObjectURL(resultUrl);
   resultUrl = undefined;
   save.removeAttribute('href');
@@ -70,7 +72,7 @@ function resetFile() {
   save.classList.add('disabled');
   save.setAttribute('aria-disabled', 'true');
   save.tabIndex = -1;
-  status('file-status', fileInput.files[0] ? `已选择：${fileInput.files[0].name}` : '尚未选择文件。');
+  status('file-status', choices.operation === 'preview' ? '预览仅支持 4 MiB 以内的 UTF-8 明文 XML。' : '');
 }
 
 function safeName(name) {
@@ -78,16 +80,33 @@ function safeName(name) {
 }
 
 fileInput.addEventListener('change', resetFile);
-operation.addEventListener('change', () => {
-  formatLabel.hidden = operation.value !== 'encrypt';
-  resetFile();
-});
-format.addEventListener('change', resetFile);
+function mountSelect(key, label, options) {
+  createRoot($(`file-${key}`)).render(createElement(GlassSelect, {
+    label, options, defaultValue: choices[key],
+    onValueChange(value) {
+      if (value === null) return;
+      choices[key] = value;
+      $('file-format').hidden = choices.operation !== 'encrypt';
+      resetFile();
+    },
+  }));
+}
+mountSelect('operation', '操作', [
+  { value: 'decrypt', label: '解密为 XML' },
+  { value: 'encrypt', label: '加密 XML' },
+  { value: 'preview', label: '预览明文 XML' },
+]);
+mountSelect('format', '输出格式', [
+  { value: 'xml', label: '华为 XML 容器' },
+  { value: 'cfg', label: '华为 CFG 备份' },
+]);
 
 $('file-run').addEventListener('click', async () => {
   const file = fileInput.files[0];
   if (!file) return status('file-status', '请先选择文件。', 'error');
   resetFile();
+  const request = revision;
+  if (choices.operation === 'preview' && file.size > 4 * 1024 * 1024) return status('file-status', '预览上限为 4 MiB。', 'error');
   if (file.size > 64 * 1024 * 1024) return status('file-status', '文件超过 64 MiB 上限。', 'error');
   const button = $('file-run');
   button.disabled = true;
@@ -96,9 +115,15 @@ $('file-run').addEventListener('click', async () => {
   await new Promise((resolve) => setTimeout(resolve, 0));
   try {
     const input = new Uint8Array(await file.arrayBuffer());
-    const decrypt = operation.value === 'decrypt';
-    const output = decrypt ? decryptConfig(input) : format.value === 'cfg' ? encryptCfg(input) : encryptXml(input);
-    const filename = safeName(file.name) + (decrypt ? '.decrypted.xml' : format.value === 'cfg' ? '.encrypted.cfg' : '.encrypted.xml');
+    if (request !== revision) return;
+    if (choices.operation === 'preview') {
+      const result = preview(input);
+      previewRoot.render(createElement(CodePreview, { result, key: request }));
+      return status('file-status', '已生成脱敏预览，原文件未修改。', 'ok');
+    }
+    const decrypt = choices.operation === 'decrypt';
+    const output = decrypt ? decryptConfig(input) : choices.format === 'cfg' ? encryptCfg(input) : encryptXml(input);
+    const filename = safeName(file.name) + (decrypt ? '.decrypted.xml' : choices.format === 'cfg' ? '.encrypted.cfg' : '.encrypted.xml');
     resultUrl = URL.createObjectURL(new Blob([output], { type: decrypt ? 'application/xml' : 'application/octet-stream' }));
     save.href = resultUrl;
     save.download = filename;

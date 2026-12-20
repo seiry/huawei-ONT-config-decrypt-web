@@ -8,11 +8,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
-      - uses: oven-sh/setup-bun@v2
+      - uses: actions/setup-node@v6
         with:
-          bun-version: '1.4.4'
-      - run: bun install --frozen-lockfile
-      - run: bun test tests
-      - run: bun run build
+          node-version: 24
+      - uses: pnpm/action-setup@v5
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm test
+      - run: pnpm build
       - name: Check committed standalone HTML
         run: git diff --exit-code -- huawei-config-web.html

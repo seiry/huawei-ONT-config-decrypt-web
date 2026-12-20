@@ -1,4 +1,4 @@
-import { describe, expect, test } from 'bun:test';
+import { describe, expect, test } from 'vitest';
 import { createCipheriv } from 'node:crypto';
 import { decryptField, generateSu } from '../src/fields.js';
 
