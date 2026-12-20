@@ -1,0 +1,13 @@
+node_modules/
+qa-*.html
+*.xml
+*.xml.gz
+*.cfg
+*.bin
+*.bak
+*.pem
+*.key
+*.p12
+hw_boardinfo*
+aes_string
+.DS_Store
