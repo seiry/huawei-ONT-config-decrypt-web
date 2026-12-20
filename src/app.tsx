@@ -71,7 +71,7 @@ function status(id: string, message: string, state: 'ok' | 'error' | '' = '') {
 function resetFile() {
   revision++;
   previewRoot.render(null);
-  $('file-name').textContent = fileInput.files?.[0]?.name ?? '尚未选择文件';
+  $('file-name').textContent = fileInput.files?.[0]?.name ?? '';
   $('file-save-root').hidden = choices.operation === 'preview';
   if (resultUrl) URL.revokeObjectURL(resultUrl);
   resultUrl = undefined;
@@ -87,6 +87,29 @@ function safeName(name: string) {
 }
 
 fileInput.addEventListener('change', resetFile);
+const dropZone = $('file-drop');
+dropZone.addEventListener('dragover', (event) => {
+  if (!event.dataTransfer?.types.includes('Files')) return;
+  event.preventDefault();
+  event.dataTransfer.dropEffect = 'copy';
+  dropZone.classList.add('dragging');
+});
+dropZone.addEventListener('dragleave', (event) => {
+  if (event.relatedTarget instanceof Node && dropZone.contains(event.relatedTarget)) return;
+  dropZone.classList.remove('dragging');
+});
+dropZone.addEventListener('drop', (event) => {
+  event.preventDefault();
+  dropZone.classList.remove('dragging');
+  const data = event.dataTransfer;
+  if (!data?.types.includes('Files')) return;
+  if (data.files.length !== 1 || data.items[0]?.webkitGetAsEntry?.()?.isDirectory) {
+    return status('file-status', '请一次拖入一个文件，不支持文件夹。', 'error');
+  }
+  fileInput.files = data.files;
+  resetFile();
+});
+
 function mountSelect(key: keyof typeof choices, label: string, options: GlassSelectOption[]) {
   createRoot($(`file-${key}`)).render(createElement(GlassSelect, {
     label, options, defaultValue: choices[key],

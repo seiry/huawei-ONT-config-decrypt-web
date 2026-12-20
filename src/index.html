@@ -70,7 +70,10 @@
     }
     textarea { min-height:135px; resize:vertical }
     .picker,.preview-bar { display:flex; align-items:center; flex-wrap:wrap; gap:12px }
+    .picker { padding:16px; border:1px dashed var(--sub); border-radius:15px }
+    .picker.dragging { border-color:var(--accent); background:color-mix(in srgb,var(--accent) 12%,transparent) }
     #file-name { overflow-wrap:anywhere; color:var(--sub); font-size:.9rem }
+    #file-name:empty::before { content:"或将文件拖到这里" }
     .picker button,.preview button { background:var(--pane); border:1px solid var(--edge); padding-inline:18px }
     .preview,.compat { margin-top:14px; padding:16px; min-width:0 }
     .preview-bar small { flex:1 }
@@ -126,9 +129,9 @@
       <section id="file-panel" class="panel" aria-labelledby="file-title">
         <div class="panel-header"><span class="panel-icon" aria-hidden="true">↕</span><div><h3 id="file-title" class="panel-title">XML / CFG 文件</h3><p class="panel-desc">解密验证 CRC 与 HMAC，输出解压后的 XML；加密生成新容器，CFG 额外带 32 字节外头。</p></div></div>
         <div class="form">
-          <div class="picker">
+          <div class="picker" id="file-drop">
             <input id="source-file" type="file" hidden accept=".xml,.cfg,.gz,.enc,.bin,application/octet-stream,text/xml">
-            <span id="file-pick-root"></span><span id="file-name" aria-live="polite">尚未选择文件</span>
+            <span id="file-pick-root"></span><span id="file-name" aria-live="polite"></span>
           </div>
           <div class="row">
             <div id="file-operation"></div>
