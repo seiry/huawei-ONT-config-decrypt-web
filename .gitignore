@@ -11,3 +11,4 @@ qa-*.html
 hw_boardinfo*
 aes_string
 .DS_Store
+.playwright-mcp
