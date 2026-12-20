@@ -28,7 +28,7 @@
 
 ## 从源码重新生成单文件
 
-使用 Node.js 26.15.1 和 [pnpm](https://pnpm.io/) 12.30.1。使用 fnm 时可在项目目录运行 `fnm use --install-if-missing` 切换 Node.js 版本，然后运行：
+使用 Node.js 26 和 [pnpm](https://pnpm.io/) 12.30.1。使用 fnm 时可在项目目录运行 `fnm use --install-if-missing` 切换 Node.js 版本，然后运行：
 
 ```sh
 pnpm install --frozen-lockfile
