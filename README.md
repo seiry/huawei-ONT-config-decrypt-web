@@ -17,4 +17,6 @@ pnpm build
 pnpm test
 ```
 
+本地开发运行 `pnpm dev`，打开 `http://127.0.0.1:5173/`。修改 `src/` 后自动重新构建，刷新浏览器即可查看。按 `Ctrl+C` 停止。
+
 打包脚本将 `src/` 和本地 `node_modules` 依赖内联到 `huawei-config-web.html`；HTML 底部包含三方许可证。加解密源码采用 `@noble/ciphers`、`@noble/hashes` 与 `fflate`，界面采用 Liquid Glass UI 的 MIT 授权组件；无需运行原始 Windows 可执行程序。相关逆向算法的来源见 HTML 底部链接。
